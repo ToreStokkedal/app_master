@@ -1,0 +1,461 @@
+openapi: 3.0.3
+info:
+  title: Application Inventory API
+  description: REST API for managing application inventory in a company
+  version: 1.0.0
+  contact:
+    name: Application Master Team
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local development server
+
+tags:
+  - name: applications
+    description: Application inventory operations
+
+paths:
+  /applications:
+    get:
+      tags:
+        - applications
+      summary: Search and list applications
+      description: Returns a paginated list of applications matching search criteria. By default, excludes applications with status 'Deleted'.
+      operationId: searchApplications
+      parameters:
+        - name: q
+          in: query
+          description: Search term (searches name, vendor fields)
+          required: false
+          schema:
+            type: string
+            example: "Salesforce"
+        - name: status
+          in: query
+          description: Filter by status (comma-separated for multiple)
+          required: false
+          schema:
+            type: string
+            enum: [Active, Inactive, Deprecated, "Under Review", Deleted]
+            example: "Active"
+        - name: page
+          in: query
+          description: Page number (0-indexed)
+          required: false
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: size
+          in: query
+          description: Page size
+          required: false
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: sort
+          in: query
+          description: Sort field and direction (e.g., "name,asc" or "yearlyCost,desc")
+          required: false
+          schema:
+            type: string
+            example: "name,asc"
+      responses:
+        '200':
+          description: Successful response with paginated applications
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationPage'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - applications
+      summary: Create a new application
+      description: Creates a new application record with status 'Active' by default
+      operationId: createApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationCreateRequest'
+      responses:
+        '201':
+          description: Application created successfully
+          headers:
+            Location:
+              description: URI of the created application
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /applications/{id}:
+    get:
+      tags:
+        - applications
+      summary: Get application by ID
+      description: Returns detailed information about a single application
+      operationId: getApplicationById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Application UUID
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Application found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '404':
+          description: Application not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - applications
+      summary: Update application
+      description: Updates all fields of an existing application
+      operationId: updateApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Application UUID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationUpdateRequest'
+      responses:
+        '200':
+          description: Application updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Application not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - applications
+      summary: Soft-delete application
+      description: Marks application as deleted (status = 'Deleted', sets deletedAt timestamp). Record is retained in database but excluded from default searches.
+      operationId: deleteApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Application UUID
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Application marked as deleted
+        '404':
+          description: Application not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    Application:
+      type: object
+      required:
+        - applicationId
+        - name
+        - vendor
+        - owner
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        applicationId:
+          type: string
+          format: uuid
+          description: Unique application identifier
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        name:
+          type: string
+          maxLength: 255
+          description: Application name
+          example: "Salesforce CRM"
+        description:
+          type: string
+          nullable: true
+          description: Detailed description
+          example: "Customer relationship management platform"
+        vendor:
+          type: string
+          maxLength: 255
+          description: Software vendor
+          example: "Salesforce"
+        owner:
+          type: string
+          maxLength: 255
+          description: Responsible department or person
+          example: "Sales Department"
+        numberOfActiveUsers:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Current active user count
+          example: 45
+        numberOfAllowedUsers:
+          type: integer
+          nullable: true
+          minimum: 0
+          description: License limit (null = unlimited)
+          example: 50
+        yearlyCost:
+          type: number
+          format: decimal
+          nullable: true
+          minimum: 0
+          multipleOf: 0.01
+          description: Annual cost with 2 decimal places
+          example: 12000.00
+        status:
+          type: string
+          enum: [Active, Inactive, Deprecated, "Under Review", Deleted]
+          description: Application lifecycle status
+          example: "Active"
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+          example: "2025-01-15T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+          example: "2025-10-20T14:22:00Z"
+        deletedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Soft-delete timestamp
+          example: null
+
+    ApplicationCreateRequest:
+      type: object
+      required:
+        - name
+        - vendor
+        - owner
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          description: Application name
+          example: "Slack"
+        description:
+          type: string
+          nullable: true
+          description: Detailed description
+          example: "Team collaboration platform"
+        vendor:
+          type: string
+          maxLength: 255
+          description: Software vendor
+          example: "Slack Technologies"
+        owner:
+          type: string
+          maxLength: 255
+          description: Responsible department or person
+          example: "IT Department"
+        numberOfActiveUsers:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Current active user count
+          example: 0
+        numberOfAllowedUsers:
+          type: integer
+          nullable: true
+          minimum: 0
+          description: License limit (null = unlimited)
+          example: 100
+        yearlyCost:
+          type: number
+          format: decimal
+          nullable: true
+          minimum: 0
+          multipleOf: 0.01
+          description: Annual cost with 2 decimal places
+          example: 5000.00
+        status:
+          type: string
+          enum: [Active, Inactive, Deprecated, "Under Review"]
+          default: "Active"
+          description: Initial status (cannot be Deleted on creation)
+          example: "Active"
+
+    ApplicationUpdateRequest:
+      type: object
+      required:
+        - name
+        - vendor
+        - owner
+        - status
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          description: Application name
+          example: "Slack Enterprise"
+        description:
+          type: string
+          nullable: true
+          description: Detailed description
+          example: "Enterprise team collaboration platform"
+        vendor:
+          type: string
+          maxLength: 255
+          description: Software vendor
+          example: "Slack Technologies"
+        owner:
+          type: string
+          maxLength: 255
+          description: Responsible department or person
+          example: "IT Department"
+        numberOfActiveUsers:
+          type: integer
+          minimum: 0
+          description: Current active user count
+          example: 120
+        numberOfAllowedUsers:
+          type: integer
+          nullable: true
+          minimum: 0
+          description: License limit (null = unlimited)
+          example: 150
+        yearlyCost:
+          type: number
+          format: decimal
+          nullable: true
+          minimum: 0
+          multipleOf: 0.01
+          description: Annual cost with 2 decimal places
+          example: 8000.00
+        status:
+          type: string
+          enum: [Active, Inactive, Deprecated, "Under Review"]
+          description: Application status (use DELETE endpoint to set Deleted)
+          example: "Active"
+
+    ApplicationPage:
+      type: object
+      required:
+        - content
+        - page
+        - size
+        - totalElements
+        - totalPages
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Application'
+          description: List of applications for current page
+        page:
+          type: integer
+          description: Current page number (0-indexed)
+          example: 0
+        size:
+          type: integer
+          description: Page size
+          example: 20
+        totalElements:
+          type: integer
+          description: Total number of applications matching criteria
+          example: 45
+        totalPages:
+          type: integer
+          description: Total number of pages
+          example: 3
+
+    ErrorResponse:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Error occurrence timestamp
+          example: "2025-11-03T15:30:00Z"
+        status:
+          type: integer
+          description: HTTP status code
+          example: 400
+        error:
+          type: string
+          description: Error type
+          example: "Bad Request"
+        message:
+          type: string
+          description: Human-readable error message
+          example: "Validation failed: name must not be blank"
+        path:
+          type: string
+          description: Request path that caused the error
+          example: "/api/v1/applications"
+        fieldErrors:
+          type: array
+          description: Detailed validation errors (if applicable)
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                example: "yearlyCost"
+              message:
+                type: string
+                example: "must be greater than or equal to 0"

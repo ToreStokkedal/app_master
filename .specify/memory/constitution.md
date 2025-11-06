@@ -1,50 +1,147 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+Version change: 0.0.0 → 1.0.0 (initial constitution)
+Modified principles: N/A (new document)
+Added sections: All (initial creation)
+Removed sections: N/A
+Templates requiring updates:
+  - ⚠ .specify/templates/plan-template.md (pending - verify Constitution Check section)
+  - ⚠ .specify/templates/spec-template.md (pending - verify requirement constraints)
+  - ⚠ .specify/templates/tasks-template.md (pending - verify task categorization)
+Follow-up TODOs: Ratification date to be set upon team review
+-->
 
-## Core Principles
+# Project Constitution: Application Master
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+**Version**: 1.0.0  
+**Ratification Date**: TODO(RATIFICATION_DATE): pending initial team review  
+**Last Amended**: 2025-11-03
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+---
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+## Purpose
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+This constitution defines the non-negotiable principles and governance rules for the Application Master project. This is a proof-of-concept system to maintain an inventory of applications used within a company. The primary goals are learning, experimentation, and generating ideas while maintaining code quality and user experience standards.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+---
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Scope
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+This project is explicitly scoped as:
+- **A learning and experimentation platform** (not production-grade)
+- **A demonstration of maintainable code practices**
+- **A showcase of good UX principles**
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+This project explicitly **excludes**:
+- Production-level security hardening
+- Performance optimization beyond basic responsiveness
+- Comprehensive observability/monitoring
+- Enterprise-grade availability or scalability
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+---
+
+## Principles
+
+### Principle 1: Code Maintainability First
+
+**Rule**: All code MUST follow established coding standards and best practices for the chosen technology stack. Code MUST be readable, well-structured, and include clear comments where business logic is non-obvious.
+
+**Rationale**: As a learning project, code quality is prioritized to demonstrate professional development practices and ensure the codebase remains understandable for future experiments.
+
+**Requirements**:
+- Consistent naming conventions across frontend and backend
+- Logical file/folder organization
+- Clear separation of concerns (models, services, controllers)
+- No hardcoded values; use configuration files
+- Basic error handling at service boundaries
+
+---
+
+### Principle 2: User Experience Excellence
+
+**Rule**: The user interface MUST have a clear, consistent graphical profile and follow UX best practices. All user interactions MUST be intuitive and provide appropriate feedback.
+
+**Rationale**: Good UX is a learning objective; the application serves as a showcase for design thinking even in proof-of-concept contexts.
+
+**Requirements**:
+- Consistent design system (colors, typography, spacing, components)
+- Responsive layouts (mobile-friendly where applicable)
+- Clear visual hierarchy and information architecture
+- Meaningful error messages and loading states
+- Accessibility basics (semantic HTML, keyboard navigation, ARIA where needed)
+
+---
+
+### Principle 3: Simplicity Over Complexity
+
+**Rule**: Solutions MUST favor simplicity. Avoid over-engineering, unnecessary abstractions, or premature optimization.
+
+**Rationale**: This is a proof-of-concept; complexity hinders learning and experimentation. Simple, working code is preferred over clever but opaque implementations.
+
+**Requirements**:
+- Use standard libraries and patterns over custom frameworks
+- Implement features incrementally (MVP first)
+- Avoid speculative generality
+- Document any non-obvious design decisions
+
+---
+
+### Principle 4: No Production Constraints
+
+**Rule**: Security, performance optimization, and observability are explicitly out of scope unless they naturally align with other principles (e.g., basic input validation for UX).
+
+**Rationale**: Resources are focused on learning maintainability and UX patterns, not production hardening.
+
+**Implications**:
+- Authentication may be basic or stubbed
+- Database may be local/dev-only
+- No requirement for monitoring, alerting, or logging beyond debugging
+- Performance targets are "acceptable for demo purposes" (no formal SLAs)
+
+---
+
+### Principle 5: Iterative Learning
+
+**Rule**: The project SHOULD evolve through experimentation. Features may be added, refactored, or removed as learning progresses. Breaking changes are acceptable.
+
+**Rationale**: This is a learning sandbox; the constitution supports rapid iteration and pivots.
+
+**Requirements**:
+- Document lessons learned in commit messages or a LEARNING.md file
+- Mark experimental features clearly
+- Retrospective notes encouraged after major milestones
+
+---
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+### Amendment Procedure
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+1. **Proposal**: Any contributor may propose amendments via a documented discussion (issue, PR comment, or meeting notes).
+2. **Review**: Amendments affecting core principles (1-4) require explicit review and consensus.
+3. **Approval**: Simple majority for minor amendments (clarifications, wording); consensus for major changes (principle additions/removals).
+4. **Version Bump**: Follow semantic versioning (MAJOR.MINOR.PATCH) per update scope.
+
+### Versioning Policy
+
+- **MAJOR**: Backward-incompatible changes (principle removal, redefinition that invalidates prior implementations).
+- **MINOR**: New principles or sections added; material expansions of guidance.
+- **PATCH**: Clarifications, typo fixes, non-semantic refinements.
+
+### Compliance Review
+
+- **Frequency**: Informal; review during feature planning or retrospectives.
+- **Enforcement**: Non-blocking for PoC work, but violations of Principles 1-3 should be flagged and discussed.
+- **Escalation**: For persistent conflicts with principles, revisit this constitution and amend as needed.
+
+---
+
+## Implementation Notes
+
+- The constitution applies to all phases of the spec-kit workflow (specify, plan, tasks, execute).
+- Templates and prompts MUST align with these principles; agents generating code should prioritize maintainability and UX over premature optimization.
+- Constitution may be referenced in planning documents under "Constitution Check" sections to validate design decisions.
+
+---
+
+**End of Constitution**

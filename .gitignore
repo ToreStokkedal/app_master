@@ -1,0 +1,22 @@
+# Project root gitignore
+
+# Backend
+backend/target/
+backend/*.log
+
+# Frontend  
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
